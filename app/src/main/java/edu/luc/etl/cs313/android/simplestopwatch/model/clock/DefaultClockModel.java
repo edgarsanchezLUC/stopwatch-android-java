@@ -10,8 +10,6 @@ import java.util.TimerTask;
  */
 public class DefaultClockModel implements ClockModel {
 
-    // TODO make accurate by keeping track of partial seconds when canceled etc.
-
     private Timer timer;
 
     private TickListener listener;
@@ -22,7 +20,9 @@ public class DefaultClockModel implements ClockModel {
     }
 
     @Override
-    public void start() {
+    public synchronized void start() {
+        //don't leave the old timer running if start is called twice
+        stop();
         timer = new Timer();
 
         // The clock model runs onTick every 1000 milliseconds
@@ -36,6 +36,9 @@ public class DefaultClockModel implements ClockModel {
 
     @Override
     public void stop() {
-        timer.cancel();
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
     }
 }
