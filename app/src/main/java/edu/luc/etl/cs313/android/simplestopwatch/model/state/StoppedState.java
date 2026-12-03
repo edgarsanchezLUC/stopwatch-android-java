@@ -11,20 +11,17 @@ class StoppedState implements StopwatchState {
     private final StopwatchSMStateView sm;
 
     @Override
-    public void onStartStop() {
-        sm.actionStart();
-        sm.toRunningState();
-    }
-
-    @Override
-    public void onLapReset() {
+    public void onButtonPress() {
+        sm.actionInc();
         sm.actionReset();
-        sm.toStoppedState();
+        sm.actionStart();
+        sm.toIncrementingState();
     }
 
     @Override
     public void onTick() {
-        throw new UnsupportedOperationException("onTick");
+    // the clock isn't running in this state
+    // a just cancelled timer is ignored instead of crashing
     }
 
     @Override

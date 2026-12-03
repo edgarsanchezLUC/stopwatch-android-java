@@ -9,21 +9,32 @@ package edu.luc.etl.cs313.android.simplestopwatch.model.state;
 interface StopwatchSMStateView {
 
     // transitions
-    void toRunningState();
     void toStoppedState();
-    void toLapRunningState();
-    void toLapStoppedState();
+    void toIncrementingState();
+    void toRunningState();
+    void toAlarmingState();
+
 
     // actions
     void actionInit();
     void actionReset();
     void actionStart();
     void actionStop();
-    void actionLap();
+    void actionRestartClock();
     void actionInc();
+    void actionDec();
+    void actionIncWait();
+    void actionResetWait();
+    void actionBeep();
     void actionUpdateView();
+
+    //queries used by the states' guards
+    boolean isTimeZero();
+    boolean isTimeMax();
+    boolean isWaitOver();
+
 
     // state-dependent UI updates
     void updateUIRuntime();
-    void updateUILaptime();
+
 }
