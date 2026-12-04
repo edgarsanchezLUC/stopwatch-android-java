@@ -1,7 +1,13 @@
 package edu.luc.etl.cs313.android.simplestopwatch.android;
 
 import android.app.Activity;
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.View;
 import android.widget.TextView;
@@ -9,7 +15,6 @@ import android.widget.TextView;
 import java.util.Locale;
 
 import edu.luc.etl.cs313.android.simplestopwatch.R;
-import edu.luc.etl.cs313.android.simplestopwatch.common.Constants;
 import edu.luc.etl.cs313.android.simplestopwatch.common.StopwatchModelListener;
 import edu.luc.etl.cs313.android.simplestopwatch.model.ConcreteStopwatchModelFacade;
 import edu.luc.etl.cs313.android.simplestopwatch.model.StopwatchModelFacade;
@@ -21,7 +26,7 @@ import edu.luc.etl.cs313.android.simplestopwatch.model.StopwatchModelFacade;
  */
 public class StopwatchAdapter extends Activity implements StopwatchModelListener {
 
-    private static String TAG = "stopwatch-android-activity";
+    private static String TAG = "timer-android-activity";
 
     /**
      * The state-based dynamic model.
@@ -41,6 +46,9 @@ public class StopwatchAdapter extends Activity implements StopwatchModelListener
         this.setModel(new ConcreteStopwatchModelFacade());
         // inject dependency on this into model to register for UI updates
         model.setModelListener(this);
+        //starts the model once here so that leaving and returning to the app
+        //doesn't reset a timer that is counting down
+        model.start();
     }
 
     @Override
@@ -49,33 +57,32 @@ public class StopwatchAdapter extends Activity implements StopwatchModelListener
         return true;
     }
 
+
     @Override
-    protected void onStart() {
-        super.onStart();
-        model.start();
+    protected void onDestroy() {
+        model.stop();
+        super.onDestroy();
     }
 
-    // TODO remaining lifecycle methods
 
     /**
      * Updates the seconds and minutes in the UI.
-     * @param time
+     * @param time the remaining time in seconds
      */
+    @Override
     public void onTimeUpdate(final int time) {
         // UI adapter responsibility to schedule incoming events on UI thread
         runOnUiThread(() -> {
             final TextView tvS = findViewById(R.id.seconds);
-            final TextView tvM = findViewById(R.id.minutes);
-            final var locale = Locale.getDefault();
-            tvS.setText(String.format(locale,"%02d", time % Constants.SEC_PER_MIN));
-            tvM.setText(String.format(locale,"%02d", time / Constants.SEC_PER_MIN));
+            tvS.setText(String.format(Locale.getDefault(), "%02d", time));
         });
     }
 
     /**
      * Updates the state name in the UI.
-     * @param stateId
+     * @param stateId the string resource id of the state name
      */
+    @Override
     public void onStateUpdate(final int stateId) {
         // UI adapter responsibility to schedule incoming events on UI thread
         runOnUiThread(() -> {
@@ -84,12 +91,33 @@ public class StopwatchAdapter extends Activity implements StopwatchModelListener
         });
     }
 
-    // forward event listener methods to the model
-    public void onStartStop(final View view) {
-        model.onStartStop();
+    @Override
+    public void onSateUpdate(int sateId) {
+
     }
 
-    public void onLapReset(final View view)  {
-        model.onLapReset();
+    @Override
+    public void onBeep() {
+        final Uri defaultRingtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        final Context context = getApplicationContext();
+        final MediaPlayer mediaPlayer = new MediaPlayer();
+        try {
+            mediaPlayer.setDataSource(context, defaultRingtoneUri);
+            mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            mediaPlayer.prepare();
+            mediaPlayer.setOnCompletionListener(MediaPlayer::release);
+            mediaPlayer.start();
+        } catch (final Exception ex) {
+            Log.w(TAG, "could not play beep", ex);
+            mediaPlayer.release();
+        }
+    }
+
+    // forward event listener methods to the model
+    public void onButtonPress(final View view) {
+        model.onButtonPress();
     }
 }

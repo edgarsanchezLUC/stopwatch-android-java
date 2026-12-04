@@ -61,7 +61,7 @@ public class DefaultStopwatchStateMachine implements StopwatchStateMachine {
     @Override public void toAlarmingState() { setState(ALARMING); }
 
     // actions
-    @Override public void actionInit()       { actionReset(); toStoppedState(); }
+    @Override public void actionInit()       { actionStop(); toStoppedState(); actionReset(); }
     @Override public void actionReset()      { timeModel.resetRuntime(); actionUpdateView(); }
     @Override public void actionStart()      { clockModel.start(); }
     @Override public void actionStop()       { clockModel.stop(); }
