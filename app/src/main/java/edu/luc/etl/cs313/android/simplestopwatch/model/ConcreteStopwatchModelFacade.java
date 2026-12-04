@@ -24,6 +24,7 @@ public class ConcreteStopwatchModelFacade implements StopwatchModelFacade {
     public ConcreteStopwatchModelFacade() {
         timeModel = new DefaultTimeModel();
         clockModel = new DefaultClockModel();
+        // constructor injection of the time model gives the states access to the current time for their guards
         stateMachine = new DefaultStopwatchStateMachine(timeModel, clockModel);
         clockModel.setTickListener(stateMachine);
     }
@@ -34,18 +35,17 @@ public class ConcreteStopwatchModelFacade implements StopwatchModelFacade {
     }
 
     @Override
+    public void stop() {
+        stateMachine.actionStop();
+    }
+
+    @Override
     public void setModelListener(final StopwatchModelListener listener) {
         stateMachine.setModelListener(listener);
     }
 
     @Override
-    public void onStartStop() {
-        stateMachine.onStartStop();
+    public void onButtonPress() {
+        stateMachine.onButtonPress();
     }
-
-    @Override
-    public void onLapReset() {
-        stateMachine.onLapReset();
-    }
-
 }

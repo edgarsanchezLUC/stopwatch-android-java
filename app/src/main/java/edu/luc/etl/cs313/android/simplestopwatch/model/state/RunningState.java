@@ -11,21 +11,19 @@ class RunningState implements StopwatchState {
     private final StopwatchSMStateView sm;
 
     @Override
-    public void onStartStop() {
+    public void onButtonPress() {
         sm.actionStop();
         sm.toStoppedState();
-    }
-
-    @Override
-    public void onLapReset() {
-        sm.actionLap();
-        sm.toLapRunningState();
+        sm.actionReset();
     }
 
     @Override
     public void onTick() {
-        sm.actionInc();
-        sm.toRunningState();
+        sm.actionDec();
+        if (sm.isTimeZero()) {
+            sm.toAlarmingState();
+            sm.actionBeep();
+        }
     }
 
     @Override
