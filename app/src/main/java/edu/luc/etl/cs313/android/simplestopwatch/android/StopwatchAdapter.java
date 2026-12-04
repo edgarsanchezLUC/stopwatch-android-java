@@ -91,10 +91,6 @@ public class StopwatchAdapter extends Activity implements StopwatchModelListener
         });
     }
 
-    @Override
-    public void onSateUpdate(int sateId) {
-
-    }
 
     @Override
     public void onBeep() {

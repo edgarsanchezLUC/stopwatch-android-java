@@ -13,7 +13,7 @@ class StoppedState implements StopwatchState {
     @Override
     public void onButtonPress() {
         sm.actionInc();
-        sm.actionReset();
+        sm.actionResetWait();
         sm.actionStart();
         sm.toIncrementingState();
     }

@@ -10,6 +10,5 @@ package edu.luc.etl.cs313.android.simplestopwatch.common;
 public interface StopwatchModelListener {
     void onTimeUpdate(int timeValue);
     void onStateUpdate(int stateId);
-    void onSateUpdate(int sateId);
     void onBeep();
 }
